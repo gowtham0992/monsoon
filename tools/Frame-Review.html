@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONSOON · Screening room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1e26;color:#f9f0d4;font:14px system-ui}main{width:min(96%,1200px);margin:auto;padding:14px 0 26px}
+header,nav,section,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin:0 0 12px}
+h1{font:24px Georgia;letter-spacing:.13em;margin:0}button,select,a{font:inherit;color:inherit;background:#102d36;border:1px solid #42626a;border-radius:30px;padding:8px 15px;cursor:pointer;text-decoration:none}
+a{border:0;background:transparent}button:hover,button[aria-pressed=true]{background:#ffdda2;color:#1a3030}
+video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 225px);margin:auto;min-height:185px;background:#07151c;object-fit:contain}
+section{margin:10px 0 15px}output{font:13px monospace;color:#fed7a2;margin-left:auto}footer{padding-top:10px;color:#abc4c7;font-size:12px}footer a{color:#ffe5b4}
+@media(max-width:700px){button,select{padding:8px 11px;font-size:13px}h1{font-size:21px}output{margin-left:0}section{margin-bottom:10px}footer{line-height:1.6}}
+</style>
+<main>
+<header><h1>MONSOON</h1><nav aria-label="Route"><button id="worlds" aria-pressed="true">Beyond the Bell</button><button id="garden" aria-pressed="false">Rain Garden</button><button id="post" aria-pressed="false">Paper Post</button><button id="bay" aria-pressed="false">Lantern Bay</button><button id="sea" aria-pressed="false">Upper Sea</button></nav></header>
+<video controls playsinline preload="auto" aria-label="Uncut gameplay recording"></video>
+<section><button id="prev" aria-label="Previous frame">← 1 frame</button><button id="next" aria-label="Next frame">1 frame →</button>
+<select aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>Full speed</option></select>
+<output></output></section>
+<nav aria-label="Jump to scene" id="markers"></nav>
+<footer>Pause and step with the arrow keys. Beyond the Bell shows staged endings. All five recordings play at 30 frames per second. <a href="MONSOON.html">Play the game ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), video=$('video'), rate=$('select')
+const cues=[
+ [['Rooftop',.6],['Water contact',2.95],['Market quay',6.1],['Teahouse',13.6],['Old mill',21.5],['Rain',27.4],['Nami',38.2],['Release',45.6],['Constellation',54.2]],
+ [['Launch',2.45],['Cast',11.1],['Catch',16.1],['Pier',24.8],['Bell',29.2],['Night tide',33.7],['Reboard',42.8],['Inversion',48.5],['Jellyfish',52.7],['Dive',60.9]],
+ [['Rooftop',.6],['Bellflower',24.9],['Envelope',29.2],['Four strikes',30.6],['Echo',34.26],['The letter',37.27],['Paper crane',40.91],['Home waters',51.4],['Docking',55.23],['Bridge',60.42],['Nami',67.52],['Reply',70.46]],
+ [['Catch',16.2],['West deck',25.2],['Egrets',27.74],['Meet Toma',31.8],['Shower',39.44],['Blue bowl',42.88],['Lily opens',44.5],['Mothlight',51.2],['On her hand',53.6],['Return',58.1]],
+ [['Station',4.7],['Tram',15.4],['Wind gardens',24.7],['Ride',33.4],['Cubs',44.6],['Reunion',49.9],['Shrine',56.9],['Crab',66.7],['Snow',73.1],['Eclipse',84.1]]
+]
+let last=0
+function stepTo(n){
+ if(!video.readyState)return
+ video.pause()
+ video.currentTime=(Math.max(0,Math.min(last,n))+.2)/30
+ show()
+}
+function current(){return Math.min(last,Math.floor(video.currentTime*30+.0001))}
+function show(){
+ const time=video.currentTime
+ $('output').value='Frame '+current()+'   ·   '+time.toFixed(3)+' s'
+}
+function choose(i){
+ // Audio padding makes container durations slightly longer than the video.
+ last=[1867,2003,2260,1792,2632][i]
+ $('#worlds').setAttribute('aria-pressed',String(i===4))
+ $('#garden').setAttribute('aria-pressed',String(i===3))
+ $('#post').setAttribute('aria-pressed',String(i===2))
+ $('#bay').setAttribute('aria-pressed',String(i===0))
+ $('#sea').setAttribute('aria-pressed',String(i===1))
+ video.src='MONSOON-'+['Lantern-Bay','Upper-Sea','Paper-Post','Rain-Garden','Beyond-the-Bell'][i]+'.mp4'
+ video.load()
+ $('#markers').replaceChildren(...cues[i].map(([label,t])=>{
+   const b=document.createElement('button');b.textContent=label;b.onclick=()=>stepTo(Math.round(30*t));return b
+ }))
+}
+$('#worlds').onclick=()=>choose(4)
+$('#garden').onclick=()=>choose(3)
+$('#post').onclick=()=>choose(2)
+$('#bay').onclick=()=>choose(0)
+$('#sea').onclick=()=>choose(1)
+$('#prev').onclick=()=>stepTo(current()-1)
+$('#next').onclick=()=>stepTo(current()+1)
+rate.onchange=()=>{video.playbackRate=Number(rate.value)}
+video.onloadedmetadata=()=>{rate.onchange();show()}
+video.ontimeupdate=video.onseeked=video.onpause=show
+document.onkeydown=e=>{
+ if(e.target===rate||!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ stepTo(current()+(e.key==='ArrowLeft'?-1:1))
+}
+choose(4)
+</script></html>

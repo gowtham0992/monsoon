@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#143e51">
+<meta name="description" content="Fish islands out of the sky, paint a lantern that becomes a constellation, and discover five hidden worlds beyond their bells.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MONSOON · The Islands We Caught">
+<meta property="og:description" content="Fish islands out of the sky, paint a lantern that becomes a constellation, and discover five hidden worlds beyond their bells.">
+<meta property="og:image" content="https://gowtham0992.github.io/monsoon/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<title>MONSOON · The islands we caught</title>
+
+<link rel="stylesheet" href="./src/game.css">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body data-mode="load">
+<canvas id="world" aria-label="A fishing boat beneath an ocean in the sky"></canvas>
+<div id="wash"></div>
+<header>
+<div id="logo"><svg viewBox="0 0 48 48" width="43" height="43" fill="none" stroke="currentColor" stroke-width="1.6">
+<circle cx="24" cy="24" r="20"/><circle cx="26" cy="15" r="4" fill="#ffc371" stroke="none"/>
+<path d="M4 23Q12 16 23 24T44 22M5 28Q12 21 23 29T43 27M7 33Q13 27 23 34T41 32M11 39Q17 34 25 39T35 39"/></svg>
+<div>Monsoon<small>The islands we caught</small></div></div>
+<nav>
+<button id="sound" title="Sound" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-8v6"/></svg></button>
+<button id="journal" aria-label="Open logbook"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Logbook</span></button>
+</nav>
+</header>
+<section id="loader"><h1>Monsoon</h1><p>Painting the tides…</p><noscript>Enable JavaScript to visit Lantern Bay.</noscript></section>
+<div id="target" hidden><i></i><strong></strong></div>
+<div id="arrival" role="status" hidden><small id="subtitle"></small><h2 id="place"></h2></div>
+<footer>
+<div id="position"><small id="region">Home waters</small><div id="area">Lantern Bay</div></div>
+<div id="command"><button id="beyond" hidden></button><button id="postAction" hidden></button><button id="primary"><span id="label">Set sail</span><svg viewBox="0 0 22 22"><path d="M2 11h17m-7-7 7 7-7 7"/></svg></button>
+<div id="tip">Drag to look around</div></div>
+<div id="compass" aria-label="Heading"><span>N</span><svg viewBox="0 0 40 40"><path fill="#ff7855" d="M20 2 14 24 20 20 26 24Z"/><path fill="currentColor" d="M20 38 14 24 20 20 26 24Z"/></svg></div>
+</footer>
+<div id="stick" aria-label="Move"><i></i></div>
+<div id="hintline" role="status" hidden></div>
+<div id="helm"><button id="left" aria-label="Steer left">‹</button><button id="right" aria-label="Steer right">›</button><button id="rise" aria-label="Toggle flight">Fly</button></div>
+<div id="course" hidden><span id="needle">↑</span><span id="bearing"></span></div>
+<button id="trail" hidden></button>
+<div id="keeper" role="status" hidden><small id="localName"></small><span id="localLine"></span></div>
+<div id="reply" role="status" hidden><small>Nami</small><span id="namiLine"></span></div>
+<section id="theatre" aria-label="The paper post" hidden>
+ <div id="inscription"><small id="toyOver"></small><h2 id="toyName"></h2><p id="toyHint" aria-live="polite"></p></div>
+ <div id="objects"></div>
+ <div id="epilogue"><div id="letter" hidden></div><button id="readLetter" hidden></button><small id="progress"></small></div>
+ <button id="exitToy">Back</button><button id="replay">Replay</button>
+</section>
+<dialog id="workbench" aria-labelledby="deskTitle">
+ <div class="inkrow"><small>Paper &amp; Light</small><button id="closeInk" aria-label="Cancel painting">×</button></div>
+ <h2 id="deskTitle">Nami’s workshop</h2>
+ <p>“Draw something you’d like to see in the sky.”</p>
+ <canvas id="paper" width="512" height="512" aria-label="Paint here with your finger or mouse"></canvas>
+ <div class="inkrow tools">
+  <div class="swatches"><button aria-pressed="true" data-ink="0" aria-label="Indigo"></button><button data-ink="1" aria-label="Vermilion"></button><button data-ink="2" aria-label="Ochre"></button><button data-ink="3" aria-label="Jade"></button></div>
+  <button id="undo">Undo</button><button id="clearInk">Clear</button>
+ </div>
+ <div class="inkrow patterns"><span>Stencils</span><button data-shape="0">Koi</button><button data-shape="1">Blossom</button><button data-shape="2">Peaks</button></div>
+ <button id="seal" disabled>Fold my lantern  ↗</button>
+</dialog>
+<dialog id="book"><div class="row"><small id="seed"></small><button id="close" aria-label="Close logbook">×</button></div>
+<h2>Logbook</h2><canvas id="chart" width="940" height="380" aria-label="Map of nearby sky islands and landed islands"></canvas>
+<p id="count"></p><div id="memories"></div>
+<div id="printRecord" hidden><canvas id="keepsake" width="256" height="256"></canvas><div><small>Paper &amp; Light</small><span id="wishStatus"></span></div></div><div id="entries"></div>
+<details id="letters"><summary id="lettersTitle">The paper post</summary><p id="lettersIntro"></p><div id="lettersList"></div></details>
+<details id="help"><summary>How to play</summary><p class="guide">Move with WASD, arrows or the thumbstick on foot. Drag to look around. Use E or Space to interact. Turn left on an island pier to meet the keeper. Ask for rain in Auto weather. Stand by the blue bowl to open the lily in the rain. Call the moths after it blooms. At a bell press R to cross into the island’s story. Use G or tap a gold destination to follow the trail. Move to take control again. Press R to return to the pier. Look for a path without a marker. Press Q at a bell to open the paper post, use the numbered keys or tap the objects, then bring the cranes to Nami. Open The paper post above to follow a bearing. On the water, steer with A / D or the arrows. W accelerates, S reverses. F crosses between the seas. Return to the pier to board. Paint a lantern at Paper &amp; Light, then release it at the east end of Wishing Bridge.</p></details>
+<div class="row"><button id="home">Return to Lantern Bay</button><button id="weather">Weather · Auto</button><button id="motion">Motion · Full</button></div>
+</dialog>
+<aside id="stats"></aside><script type="module" src="./src/main.mjs"></script>
+</body></html>

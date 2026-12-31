@@ -1,0 +1,10 @@
+._*
+.DS_Store
+node_modules/
+.cache/
+*.blend*
+art/*.glb
+dist/
+releases/
+evidence/
+audio/masters/

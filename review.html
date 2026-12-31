@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Monsoon · Art review</title>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>body{margin:0;background:#192733;color:white;font:13px monospace}canvas{width:100vw;height:100vh;display:block}#sheet{position:absolute;inset:0}pre{position:absolute;bottom:0;left:0;white-space:pre-wrap;max-width:95%;background:#132539db;padding:8px}[hidden]{display:none}</style>
+<canvas id="art"></canvas><canvas id="sheet" width="1440" height="810" hidden></canvas><pre>Loading</pre>
+<script type="module">
+import {passage,chart} from './src/beyond.mjs'
+import {openToy,choose,give} from './src/post.mjs'
+import {stage} from './src/render.mjs'
+import {dream,visit,update,act,STEP,island,embark,cross} from './src/world.mjs'
+import {guide,openWater,paperPost,gardenTour,stories} from './src/tour.mjs'
+const params=new URLSearchParams(location.search),log=document.querySelector('pre')
+const next=()=>new Promise(ok=>requestAnimationFrame(ok))
+const canvas=document.getElementById('art'),sheet=document.getElementById('sheet')
+function still(g,t){
+ const s=dream();s.weather=params.has("rain")?2:params.has("dry")?1:0
+ if(params.has("ink"))s.finds.add("ink")
+ const pilot=params.has('worlds')?stories():params.has('garden')?gardenTour():params.has('post')?paperPost():params.has('ocean')?openWater():guide()
+ while(s.t<t){
+   if(s.mode==='roof'&&s.t>=1.45)act(s)
+   const cmd=params.has('worlds')&&s.t<1.45?{input:{}}:pilot(s)
+   update(s,cmd.input)
+ }
+ if(params.has('isles')){
+    const kind=+params.get('isles')
+    const a=island(s.seed,4,5)
+    let k=5,focus=a
+    while(focus.type!==kind&&k<180)focus=island(s.seed,4,++k)
+    s.landed.add(focus.id);visit(s,focus);s.nearest=focus
+    if(params.has('beyond')){
+      Object.assign(s,{mode:'walk',mix:1,x:focus.x,z:focus.z+focus.size*.52+1.5,shore:focus,h:2.61,cruise:false})
+      passage(s)
+      while(s.gate)update(s,{})
+      const p=s.inside,i=+params.get('node')||0
+      p.x=p.points[i].x;p.z=p.points[i].z
+      p.bits=Number(params.get('bits'))||0
+      if(params.has('secret')){
+        p.bits|=8;p.last=3;p.flash=s.t-2.6
+        p.z+=.54
+      }
+      p.finale=s.t-Number(params.get('moment')??60)
+      p.entered=s.t-+params.get('beyond')
+      s.cam=+params.get('view')||0;update(s,{})
+    }
+    if(params.has('deck')){
+      const h=+params.get('deck')
+      Object.assign(s,{mode:'walk',mix:1,x:focus.x-4.03,z:focus.z+focus.size+1.76,shore:focus,h:1.39,cruise:false,t:h})
+      s.homes.set(focus.id,{visits:2,met:true,bloom:params.has('lily')})
+      s.guest=null
+      if(params.has('talk'))s.story={id:focus.id,key:'chat',at:h-2}
+    }
+    if(params.has('toy')){
+      Object.assign(s,{mode:'walk',mix:1,x:focus.x,z:focus.z+focus.size*.52+1.61,shore:focus,h:2.61,cruise:false})
+      openToy(s)
+      s.toy.age=+params.get('toy')||1.09
+      for(const k of (params.get('keys')||''))choose(s,Number(k)-1)
+      if(params.has('perch'))s.toy=null
+      if(params.has('reveal'))s.toy.age+=Number(params.get('reveal'))
+    }
+ }
+  if(params.has('delivery')){
+    s.mail=new Set([0,1,2,3,4]);give(s)
+    s.t+=Number(params.get('delivery'))
+  }
+  g.draw(s,{quiet:params.has('low'),zoom:Number(params.get('zoom')),peek:Number(params.get('peek'))})
+ return s
+}
+const qa=params.has('qa')
+if(qa||params.has('grid')){
+ canvas.style.cssText='width:768px;height:432px';sheet.hidden=false
+ const report=[]
+ for(let i=0;i<(qa?3:1);i++){
+   const g=await stage(canvas)
+   await next();await next()
+   const c=sheet.getContext('2d'),d=[],metrics=g.renderer.info
+   let high=0,draws=0
+   const times=params.has('flight')?[28.9,29.24,29.62,29.92,30.13,30.44,30.65,31.21,31.86,32.17,33.2,34.7,35.8,36.52,37.31,37.87]:params.has('worlds')?[.5,3.3,7.9,15.3,23.8,28.5,33.4,41,44.6,49.7,56.3,61.4,66.8,74.1,77,83.7]:params.has('garden')?[23,25,26.5,27.1,28.6,29.4,31.5,34,37.7,40,43.8,46,48,51.3,55.5,58]:params.has('flip')?[45.7,46.1,46.8,47.2,47.6,48.1,48.3,48.49,48.6,48.72,48.95,49.16,49.68,50.22,50.82,51.55]:params.has('ocean')?[.5,3.29,6.2,10,13,16,19.3,21,23.5,25.7,29.5,37,42,46,51,56]:params.has('sky')?[33,36,38,41,43,45,46,47,48,49,50,51,52,53,55,58]:params.has('spray')?[2.45,2.6,2.76,2.92,2.99,3.1,3.22,3.35,3.48,3.59,3.78,3.93,4.29,4.51,4.91,5.29]:[.3,1.9,3.43,4.2,6.7,8.3,11.6,14,17,20,26,29,35,38,43,48]
+   for(let k=0;k<times.length;k++){
+     const t=times[k]
+     still(g,t)
+     c.drawImage(canvas,k%4*360,Math.floor(k/4)*202,360,202)
+     c.font='12px monospace';c.fillStyle='white';c.fillText(t+' s',5+k%4*360,17+Math.floor(k/4)*202)
+     await next()
+     const a=performance.now()
+     still(g,t)
+     const gl=g.renderer.getContext();gl.finish()
+     if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL error')
+     d.push(performance.now()-a)
+     high=Math.max(high,metrics.render.triangles);draws=Math.max(draws,metrics.render.calls)
+   }
+   const before={...metrics.memory};g.destroy()
+   report.push(JSON.stringify({before,after:{...metrics.memory},median:d.sort((a,b)=>a-b)[8],draws,high}))
+   log.textContent=report.join(' / ')
+ }
+ log.textContent+=' · Complete'
+}else{
+ const g=await stage(canvas);await next()
+ const s=still(g,+params.get('t')||.9)
+ log.textContent=s.mode+' · '+s.t.toFixed(2)+' · Complete'
+}
+</script></html>
